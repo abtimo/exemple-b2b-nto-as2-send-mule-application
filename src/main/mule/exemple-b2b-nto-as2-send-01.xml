@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<mule xmlns:tls="http://www.mulesoft.org/schema/mule/tls" xmlns:as2-mule4="http://www.mulesoft.org/schema/mule/as2-mule4"
+	xmlns:http="http://www.mulesoft.org/schema/mule/http"
+	xmlns="http://www.mulesoft.org/schema/mule/core" xmlns:doc="http://www.mulesoft.org/schema/mule/documentation" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd
+http://www.mulesoft.org/schema/mule/http http://www.mulesoft.org/schema/mule/http/current/mule-http.xsd
+http://www.mulesoft.org/schema/mule/as2-mule4 http://www.mulesoft.org/schema/mule/as2-mule4/current/mule-as2-mule4.xsd
+http://www.mulesoft.org/schema/mule/tls http://www.mulesoft.org/schema/mule/tls/current/mule-tls.xsd">
+	<http:listener-config name="HTTP_Listener_config" doc:name="HTTP Listener config" doc:id="d9dd4f18-2503-4a68-9161-0084f959a914" >
+		<http:listener-connection host="0.0.0.0" port="8081" />
+	</http:listener-config>
+	<as2-mule4:send-config name="AS2_Connector_Send_config" doc:name="AS2 Connector Send config" doc:id="822262ca-0618-4f5b-8d75-8cd9a25c3094" >
+		<as2-mule4:connection partnerURL="https://b2b-inbound-as2-7xgz-8l5aq.rshjrg.usa-e1.cloudhub.io/receive-as2">
+			<tls:context >
+				<tls:trust-store insecure="true" />
+				<tls:key-store type="jceks" />
+			</tls:context>
+		</as2-mule4:connection>
+		<as2-mule4:self-config as2Name="newpartnerxyz" x509Alias="newpartnerxyz" email="edouard.chevtchouk@ext.vallourec.com" />
+		<as2-mule4:partner-config as2Name="VALLOUREC_NA" x509Alias="cloudfirstlabs" email="edouard.chevtchouk@ext.vallourec.com" />
+		<as2-mule4:requester-config messageIntegrityCheckAlgorithm="SHA256" mdnMessageIntegrityCheckAlgorithm="SHA256" encryptionAlgorithm="DES_EDE3" requestReceipt="NONE"/>
+		<as2-mule4:keystore-config keystorePassword="newpartnerxyz" keystorePath="newpartnerxyz.p12" privateKeyPassword="newpartnerxyz" />
+	</as2-mule4:send-config>
+	<flow name="exemple-b2b-nto-as2-send-01" doc:id="192c7544-a78b-4a9a-a7aa-356d44e32cc7" >
+		<http:listener doc:name="Listener" doc:id="cd7a764a-93cf-4c38-b952-5098a858430d" path="/as2" config-ref="HTTP_Listener_config"/>
+		<logger level="INFO" doc:name="Logger" doc:id="5ce161c3-485f-4005-bc12-4f3c5b4f06e8" message="#[payload]"/>
+		<as2-mule4:send-with-sync-mdn doc:name="Send with Sync MDN" doc:id="7148feb6-920c-4f6c-9cc6-5e62c35eeedd" config-ref="AS2_Connector_Send_config" mimeType="application/edi-x12" requestReceipt="SIGNED_OPTIONAL">
+		</as2-mule4:send-with-sync-mdn>
+		<logger level="INFO" doc:name="Logger" doc:id="dc665419-b7ea-4e3f-8161-06d8f6df1709" />
+	</flow>
+</mule>
